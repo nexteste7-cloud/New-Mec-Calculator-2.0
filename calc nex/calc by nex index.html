@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora FIVEM - Mecânica</title>
+    <style>
+        :root {
+            --bg-color: #1a1b1e;
+            --panel-bg: #25262b;
+            --text-color: #e0e0e0;
+            --border-color: #373a40;
+            --blue-btn: #1971c2;
+            --blue-btn-hover: #1864ab;
+            --gray-btn: #868e96;
+            --gray-btn-hover: #495057;
+            --yellow-btn: #fcc419;
+            --yellow-btn-hover: #fab005;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: #909296;
+            font-size: 0.9rem;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Tabela de Produtos */
+        .products-panel {
+            background-color: transparent;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid var(--border-color);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #2c2e33;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+            color: white;
+        }
+
+        .btn-add {
+            background-color: var(--blue-btn);
+            flex-grow: 1;
+        }
+        .btn-add:hover { background-color: var(--blue-btn-hover); }
+
+        .btn-5x {
+            background-color: var(--gray-btn);
+        }
+        .btn-5x:hover { background-color: var(--gray-btn-hover); }
+
+        .btn-reset {
+            background-color: var(--yellow-btn);
+            color: #1a1b1e;
+            width: 100%;
+            padding: 12px;
+            font-weight: bold;
+        }
+        .btn-reset:hover { background-color: var(--yellow-btn-hover); }
+
+        .total-row td {
+            font-weight: bold;
+            background-color: #2c2e33;
+        }
+        
+        .total-value {
+            color: #4dabf7;
+        }
+
+        /* Lista Lateral */
+        .cart-panel {
+            padding: 0 10px;
+        }
+
+        .cart-header {
+            font-size: 1.5rem;
+            text-align: right;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--text-color);
+        }
+
+        #cart-list {
+            list-style: none;
+            text-align: right;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+        
+        .cart-item span {
+            color: #adb5bd;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .cart-header, #cart-list {
+                text-align: left;
+            }
+            .cart-item {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Calculadora FIVEM</h1>
+        <p class="subtitle">Calculadora simples de produtos mecânicos para o jogo Fivem</p>
+    </header>
+
+    <div class="main-container">
+        <div class="products-panel">
+            <table>
+                <thead>
+                    <tr>
+                        <th>PRODUTO</th>
+                        <th>VENDA</th>
+                        <th>#</th>
+                    </tr>
+                </thead>
+                <tbody id="product-table-body">
+                    </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td>Val. Total da Venda</td>
+                        <td class="total-value" id="total-display">0</td>
+                        <td><button class="btn-reset" onclick="resetCart()">Resetar</button></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="cart-panel">
+            <div class="cart-header">Lista de produtos</div>
+            <ul id="cart-list">
+                </ul>
+        </div>
+    </div>
+
+    <script>
+        // Configuração dos Produtos
+        const products = [
+            { name: 'Pneu', price: 500 },
+            { name: 'Kit de reparo', price: 800 },
+            { name: 'Chave de grifo', price: 1100 },
+            { name: 'Pé de cabra', price: 1100 },
+            { name: 'Rastreador', price: 2000 }
+        ];
+
+        let cart = [];
+
+        // Inicializa a tabela
+        function initTable() {
+            const tbody = document.getElementById('product-table-body');
+            tbody.innerHTML = '';
+
+            products.forEach((product, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>${product.price}</td>
+                    <td>
+                        <div class="btn-group">
+                            <button class="btn-add" onclick="addToCart(${index}, 1)">Adicionar</button>
+                            <button class="btn-5x" onclick="addToCart(${index}, 5)">5x</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Adiciona item ao carrinho
+        function addToCart(index, quantity) {
+            const product = products[index];
+            
+            // Verifica se já existe no carrinho
+            const existingItem = cart.find(item => item.name === product.name);
+
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    name: product.name,
+                    price: product.price,
+                    quantity: quantity
+                });
+            }
+            
+            updateUI();
+        }
+
+        // Atualiza a lista lateral e o total
+        function updateUI() {
+            const list = document.getElementById('cart-list');
+            const totalDisplay = document.getElementById('total-display');
+            list.innerHTML = '';
+            
+            let total = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                const li = document.createElement('li');
+                li.className = 'cart-item';
+                li.innerHTML = `
+                    <span>${item.quantity}x ${item.name}</span>
+                    <strong>$${itemTotal}</strong>
+                `;
+                list.appendChild(li);
+            });
+
+            totalDisplay.innerText = total.toLocaleString('pt-BR');
+        }
+
+        // Reseta tudo
+        function resetCart() {
+            cart = [];
+            updateUI();
+        }
+
+        // Iniciar
+        initTable();
+    </script>
+</body>
+</html>
